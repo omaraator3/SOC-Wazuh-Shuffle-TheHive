@@ -1,0 +1,46 @@
+# -*- mode: ruby -*-
+# Vagrantfile - SOC LAB : Wazuh + Shuffle + TheHive + Victime
+# Provider : VirtualBox | OS : Ubuntu Server 24.04 LTS
+
+VMS = {
+  "VM-WAZUH"   => { hostname: "wazuh-server",   ip: "192.168.56.10", ram: 4096, cpus: 2, disk: "80GB", port: [443,  8443] },
+  "VM-SHUFFLE" => { hostname: "shuffle-server", ip: "192.168.56.20", ram: 6144, cpus: 2, disk: "40GB", port: [3001, 3001] },
+  "VM-THEHIVE" => { hostname: "thehive-server", ip: "192.168.56.30", ram: 5120, cpus: 2, disk: "50GB", port: [9000, 9000] },
+  # Victime : pas de port redirige, disque d'origine de la box
+  "VM-VICTIM"  => { hostname: "victim-ubuntu",  ip: "192.168.56.40", ram: 1024, cpus: 1 },
+}
+
+Vagrant.configure("2") do |config|
+  config.vm.box = "bento/ubuntu-24.04"
+  config.vm.box_check_update = false
+  config.vm.boot_timeout = 900
+  config.vm.synced_folder ".", "/vagrant", disabled: true
+
+  VMS.each do |name, cfg|
+    config.vm.define name do |node|
+      node.vm.hostname = cfg[:hostname]
+
+      node.vm.network "private_network", ip: cfg[:ip]
+
+      if cfg[:port]
+        node.vm.network "forwarded_port",
+          guest: cfg[:port][0],
+          host: cfg[:port][1],
+          host_ip: "127.0.0.1",
+          protocol: "tcp",
+          auto_correct: true
+      end
+
+      node.vm.provider "virtualbox" do |vb|
+        vb.name   = name
+        vb.memory = cfg[:ram]
+        vb.cpus   = cfg[:cpus]
+        vb.gui    = false
+        vb.customize ["modifyvm", :id, "--nictype1", "virtio"]
+        vb.customize ["modifyvm", :id, "--natdnshostresolver1", "on"]
+      end
+
+      node.vm.disk :disk, size: cfg[:disk], primary: true if cfg[:disk]
+    end
+  end
+end

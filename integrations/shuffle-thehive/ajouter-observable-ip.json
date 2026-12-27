@@ -1,0 +1,6 @@
+{
+  "dataType": "ip",
+  "data": "$exec.data.srcip",
+  "message": "IP source extraite de l'alerte Wazuh",
+  "tags": ["wazuh"]
+}

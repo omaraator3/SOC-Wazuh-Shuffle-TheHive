@@ -1,0 +1,9 @@
+.vagrant/
+.env
+*.env
+*.key
+*.pem
+*.log
+*.box
+alerte*.json
+!tests/wazuh/alerte-5712.json

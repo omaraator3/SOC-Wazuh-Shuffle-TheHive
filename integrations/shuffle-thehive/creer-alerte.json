@@ -1,0 +1,9 @@
+{
+  "type": "wazuh",
+  "source": "wazuh",
+  "sourceRef": "$exec.id",
+  "title": "Wazuh: $exec.rule.description",
+  "description": "Agent: $exec.agent.name | Rule: $exec.rule.id | Level: $exec.rule.level | Location: $exec.location",
+  "severity": 1,
+  "tags": ["wazuh", "rule-$exec.rule.id"]
+}
